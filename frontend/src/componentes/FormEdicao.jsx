@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-// Formulário para editar um ponto do roteiro: o nome e uma anotação (ex.: "chegar às 9h")
+// formulário de edição do ponto
 export default function FormEdicao({ ponto, aoSalvar, aoCancelar }) {
   const [nome, setNome] = useState(ponto.nome);
   const [anotacao, setAnotacao] = useState(ponto.anotacao || "");

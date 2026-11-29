@@ -1,8 +1,7 @@
 import FormViagem from "../componentes/FormViagem.jsx";
 import Logo from "../componentes/Logo.jsx";
 
-// Fotos da colagem: cartões-postais de cidades brasileiras, com fotos do Wikimedia Commons
-// ("?width=600" pede uma versão menor, que carrega mais rápido)
+// fotos do Wikimedia Commons
 const commons = "https://commons.wikimedia.org/wiki/Special:FilePath/";
 const destinos = [
   ["Santos", commons + "Jardins%20da%20Orla%20de%20Santos%20e%20sua%20ciclovia.jpg?width=600"],
@@ -10,8 +9,6 @@ const destinos = [
   ["Rio de Janeiro", commons + "Aerial%20view%20of%20Copacabana%20beach.jpg?width=600"],
 ];
 
-// Primeira tela: a pessoa diz o nome da viagem e a cidade.
-// Em cima, a mesma faixa roxa com o logo que as outras telas têm, para o site todo combinar
 export default function Inicio({ aoCriar }) {
   return (
     <>
@@ -32,7 +29,6 @@ export default function Inicio({ aoCriar }) {
           <li>Roteiro em PDF</li>
         </ul>
       </div>
-      {/* colagem de cartões-postais em leque (só para enfeitar): cada destino é uma foto com o nome embaixo */}
       <div className="colagem" aria-hidden="true">
         {destinos.map(([cidade, foto], i) => (
           <figure key={cidade} className={"postal postal-" + i}>

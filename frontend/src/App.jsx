@@ -8,8 +8,7 @@ import Explorar from "./paginas/Explorar.jsx";
 import Digitar from "./paginas/Digitar.jsx";
 import Roteiro from "./paginas/Roteiro.jsx";
 
-// Não tem login: o número da viagem fica no link (ex.: site.com/#7). Quem tem o link abre a viagem;
-// sem número no link, mostro a tela inicial para criar uma viagem nova
+// sem login: o número da viagem fica no link (ex.: /#7)
 const idDoLink = () => window.location.hash.slice(1);
 
 export default function App() {
@@ -20,38 +19,33 @@ export default function App() {
 
   const carregarPontos = (id) => api.listarPontos(id).then(setPontos);
 
-  // Coloca o número da viagem no link e carrega os pontos dela
   function entrar(v) {
     window.location.hash = v.id;
     setViagem(v);
     carregarPontos(v.id);
   }
 
-  // Ao abrir o site: se o link tem o número de uma viagem, busco ela no back-end
   useEffect(() => {
     const id = idDoLink();
     if (!id) return setCarregando(false);
     api.buscarViagem(id).then(entrar).catch(() => {}).finally(() => setCarregando(false));
   }, []);
 
-  // O título da aba do navegador mostra o nome da viagem (ex.: "Férias · Bora Lá")
   useEffect(() => {
     document.title = viagem ? `${viagem.nome} · ${NOME}` : NOME;
   }, [viagem]);
 
   if (carregando) return <Carregando texto="Abrindo sua viagem" telaCheia />;
 
-  // Sem viagem ainda: mostro a tela inicial para criar uma
   if (!viagem) {
     return <Inicio aoCriar={(nome, cidade) => api.criarViagem(nome, cidade).then(entrar)} />;
   }
 
   const recarregar = () => carregarPontos(viagem.id);
 
-  // Formulário de edição do cabeçalho: salvo no banco e troco a viagem pela que o back-end devolveu
   const editarViagem = (nome, cidade) => api.editarViagem(viagem.id, nome, cidade).then(setViagem);
 
-  // "Nova viagem": volto para a tela inicial (a viagem continua salva no banco e abre de novo pelo link)
+  // a viagem continua no banco e abre de novo pelo link
   function novaViagem() {
     window.location.hash = "";
     setViagem(null);

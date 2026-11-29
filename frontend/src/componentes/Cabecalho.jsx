@@ -8,13 +8,10 @@ const abas = [
   ["roteiro", "🗺️ Meu roteiro"],
 ];
 
-// Topo do site: logo, nome e cidade da viagem (com botão para editar) e, logo abaixo,
-// as abas, que ficam separadas do cabeçalho para poderem grudar no topo ao rolar a página
 export default function Cabecalho({ viagem, totalPontos, aba, aoTrocarAba, aoEditar, aoNovaViagem }) {
   const [copiado, setCopiado] = useState(false);
   const [editando, setEditando] = useState(false);
 
-  // Copia o link da viagem, para eu abrir de novo ou mandar para alguém
   function copiarLink() {
     navigator.clipboard.writeText(window.location.href);
     setCopiado(true);
@@ -32,7 +29,6 @@ export default function Cabecalho({ viagem, totalPontos, aba, aoTrocarAba, aoEdi
           </div>
         </div>
 
-        {/* Formulário de edição da viagem: troca o nome e a cidade e salva no banco */}
         {editando ? (
           <FormViagem viagem={viagem} textoBotao="Salvar" aoCancelar={() => setEditando(false)}
                       aoSalvar={(nome, cidade) => aoEditar(nome, cidade).then(() => setEditando(false))} />

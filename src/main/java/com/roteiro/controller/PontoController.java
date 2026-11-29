@@ -24,39 +24,43 @@ public class PontoController {
     @Autowired
     PontoService service;
 
+    // Read
     @GetMapping("/viagens/{id}/pontos")
     public List<Ponto> listar(@PathVariable int id) {
         return service.listar(id);
     }
 
+    // Create
     @PostMapping("/viagens/{id}/pontos")
     public void adicionar(@PathVariable int id, @RequestBody Lugar lugar) {
         service.adicionar(id, lugar);
     }
 
-    // O React manda a lista de ids já na nova ordem
+    // Update: recebe os ids já na nova ordem
     @PutMapping("/viagens/{id}/ordem")
     public void reordenar(@RequestBody List<Integer> ids) {
         service.reordenar(ids);
     }
 
-    // Botão "Otimizar rota": o back-end reorganiza os pontos pelo mais próximo
+    // Update
     @PutMapping("/viagens/{id}/otimizar")
     public void otimizar(@PathVariable int id) {
         service.otimizar(id);
     }
 
-    // Formulário de edição: o React manda {nome, anotacao}
+    // Update (formulário de edição)
     @PutMapping("/pontos/{id}")
     public void editar(@PathVariable int id, @RequestBody EdicaoPonto edicao) {
         service.editar(id, edicao);
     }
 
+    // Delete
     @DeleteMapping("/pontos/{id}")
     public void remover(@PathVariable int id) {
         service.remover(id);
     }
 
+    // Update
     @PutMapping("/pontos/{id}/visitado")
     public void alternarVisitado(@PathVariable int id) {
         service.alternarVisitado(id);

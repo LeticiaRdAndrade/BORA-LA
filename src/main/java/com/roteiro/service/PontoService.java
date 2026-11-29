@@ -25,13 +25,10 @@ public class PontoService {
         return dao.listar(viagemId);
     }
 
-    // Ao adicionar, troco o endereço pelo endereço completo (rua, número, bairro, CEP), porque algumas
-    // APIs só mandam o nome da cidade, e o PDF precisa do endereço de verdade.
-    // Se não vier nenhum número (lugar no meio da mata, ex.: um parque nacional, veio só "MS, Brasil"),
-    // fico com o endereço que eu já tinha, que pelo menos tem a cidade
+    // busco o endereço completo para o PDF; se vier sem número (ex.: "MS, Brasil"), fico com o que já tinha
     public void adicionar(int viagemId, Lugar l) {
         String completo = geoapify.endereco(l.lat(), l.lng());
-        boolean temNumero = completo != null && completo.matches(".*\\d.*"); // "\\d" é qualquer dígito
+        boolean temNumero = completo != null && completo.matches(".*\\d.*");
         dao.inserir(viagemId, new Lugar(l.nome(), l.lat(), l.lng(), temNumero ? completo : l.endereco(), l.foto()));
     }
 
@@ -51,9 +48,7 @@ public class PontoService {
         dao.salvarOrdem(ids);
     }
 
-    // OTIMIZAR ROTA ("vizinho mais próximo"): o primeiro ponto continua sendo o primeiro.
-    // A partir dele, escolho sempre o ponto mais perto do último que coloquei, até acabar a lista.
-    // Depois gravo a nova ordem no banco
+    // vizinho mais próximo: o 1º ponto fica e o próximo é sempre o mais perto do último
     public void otimizar(int viagemId) {
         List<Ponto> faltam = new ArrayList<>(dao.listar(viagemId));
         if (faltam.isEmpty()) return;

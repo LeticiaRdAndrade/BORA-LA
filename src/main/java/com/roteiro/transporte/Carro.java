@@ -1,9 +1,9 @@
 package com.roteiro.transporte;
 
-// HERANÇA: Carro também é filho de MeioTransporte
+// HERANÇA
 public class Carro extends MeioTransporte {
 
-    // SOBRESCRITA: cada filho escreve do seu jeito os métodos abstratos do pai
+    // SOBRESCRITA
     @Override
     public String getNome() {
         return "Carro";

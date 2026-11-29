@@ -16,7 +16,7 @@ import com.roteiro.model.Ponto;
 
 import jakarta.annotation.PostConstruct;
 
-// O DAO é a única classe que conversa com o banco da tabela "ponto"
+// SQL da tabela ponto (JdbcTemplate, sem JPA)
 @Repository
 public class PontoDAO {
 
@@ -30,46 +30,46 @@ public class PontoDAO {
         jdbc = new JdbcTemplate(dataSource);
     }
 
-    // Transforma uma linha do banco (ResultSet) em um objeto Ponto, lendo coluna por coluna
+    // linha do banco -> Ponto
     private static Ponto mapear(ResultSet rs, int linha) throws SQLException {
         return new Ponto(rs.getInt("id"), rs.getInt("viagem_id"), rs.getString("nome"),
                 rs.getDouble("lat"), rs.getDouble("lng"), rs.getInt("ordem"), rs.getBoolean("visitado"), rs.getString("anotacao"), rs.getString("endereco"));
     }
 
-    // SELECT: os pontos da viagem na ordem do roteiro. O jdbc.query roda o SQL e chama o mapear
-    // para cada linha que voltar, então recebo uma lista de objetos Ponto
+    // Read
     public List<Ponto> listar(int viagemId) {
         String sql = "SELECT * FROM ponto WHERE viagem_id = ? ORDER BY ordem";
         return jdbc.query(sql, PontoDAO::mapear, viagemId);
     }
 
-    // O novo ponto entra no fim da lista: ordem = maior ordem atual + 1
+    // Create: entra no fim da lista (maior ordem + 1)
     public void inserir(int viagemId, Lugar l) {
         String sql = "INSERT INTO ponto(viagem_id, nome, lat, lng, endereco, ordem) VALUES(?, ?, ?, ?, ?, "
                 + "(SELECT COALESCE(MAX(ordem), 0) + 1 FROM ponto WHERE viagem_id = ?))";
-        String endereco = l.endereco() == null ? "" : l.endereco(); // a coluna não aceita nulo
+        String endereco = l.endereco() == null ? "" : l.endereco(); // coluna NOT NULL
         jdbc.update(sql, viagemId, l.nome(), l.lat(), l.lng(), endereco, viagemId);
     }
 
-    // UPDATE do formulário de edição: troca o nome e a anotação do ponto
+    // Update (formulário de edição)
     public void editar(int id, EdicaoPonto e) {
         String sql = "UPDATE ponto SET nome = ?, anotacao = ? WHERE id = ?";
-        String anotacao = e.anotacao() == null ? "" : e.anotacao(); // a coluna não aceita nulo
+        String anotacao = e.anotacao() == null ? "" : e.anotacao(); // coluna NOT NULL
         jdbc.update(sql, e.nome(), anotacao, id);
     }
 
+    // Delete
     public void remover(int id) {
         String sql = "DELETE FROM ponto WHERE id = ?";
         jdbc.update(sql, id);
     }
 
-    // NOT visitado inverte o valor: se era falso vira verdadeiro e vice-versa
+    // Update
     public void alternarVisitado(int id) {
         String sql = "UPDATE ponto SET visitado = NOT visitado WHERE id = ?";
         jdbc.update(sql, id);
     }
 
-    // Recebe os ids na nova ordem e grava a posição de cada um (1, 2, 3...)
+    // Update
     public void salvarOrdem(List<Integer> ids) {
         String sql = "UPDATE ponto SET ordem = ? WHERE id = ?";
         for (int i = 0; i < ids.size(); i++) {

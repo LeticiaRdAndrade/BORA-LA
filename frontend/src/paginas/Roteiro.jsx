@@ -6,39 +6,32 @@ import Vazio from "../componentes/Vazio.jsx";
 import Logo from "../componentes/Logo.jsx";
 import { linkMaps } from "../maps.js";
 
-// A lista de pontos na ordem da viagem, com o tempo entre um e outro
 export default function Roteiro({ viagem, pontos, recarregar, aoExplorar }) {
   const [trechos, setTrechos] = useState([]);
-  const [editando, setEditando] = useState(null); // id do ponto que está no formulário de edição
-  // mensagem do "carregando" enquanto espero o back-end (null = não estou esperando nada).
-  // Enquanto ela aparece, a lista de pontos fica escondida
+  const [editando, setEditando] = useState(null); // id do ponto em edição
+  // texto do carregando (null = nada carregando)
   const [aguardando, setAguardando] = useState(null);
 
-  // Pede ao back-end o tempo entre os pontos
   function calcular() {
     setAguardando("Calculando o caminho");
     return api.trechos(viagem.id).then(setTrechos).finally(() => setAguardando(null));
   }
 
-  // Otimizar rota: o back-end reorganiza a ordem e eu recarrego a lista já na ordem nova
   function otimizar() {
     setAguardando("Organizando a rota");
-    setTrechos([]); // os tempos antigos eram da ordem velha
+    setTrechos([]);
     api.otimizar(viagem.id).then(recarregar).finally(() => setAguardando(null));
   }
 
-  // Salvar em PDF: antes de abrir a impressão, calculo os tempos (se ainda não calculei),
-  // assim o PDF já sai com o tempo a pé e de carro entre as paradas.
-  // O setTimeout dá um instante para a tela mostrar os tempos antes de imprimir.
+  // calcula os tempos antes de imprimir, para o PDF sair com eles
   function salvarPdf() {
     const pronto = trechos.length > 0 || pontos.length < 2 ? Promise.resolve() : calcular();
     pronto.finally(() => setTimeout(() => window.print(), 300));
   }
 
-  // Depois de qualquer mudança, os tempos calculados ficam velhos: limpo e recarrego a lista
+  // depois de mudar o roteiro os tempos ficam velhos
   const atualizar = () => { setTrechos([]); recarregar(); };
 
-  // Tira o ponto da posição atual, coloca na nova e salva a ordem no banco
   function mover(indice, deslocamento) {
     const novaLista = [...pontos];
     const [ponto] = novaLista.splice(indice, 1);
@@ -46,7 +39,6 @@ export default function Roteiro({ viagem, pontos, recarregar, aoExplorar }) {
     api.salvarOrdem(viagem.id, novaLista.map((p) => p.id)).then(atualizar);
   }
 
-  // Manda o formulário de edição para o banco e fecha o formulário
   function salvarEdicao(dados) {
     api.editarPonto(editando, dados).then(() => { setEditando(null); atualizar(); });
   }
@@ -70,7 +62,6 @@ export default function Roteiro({ viagem, pontos, recarregar, aoExplorar }) {
           <button className="botao" disabled={pontos.length < 2} onClick={calcular}>
             Calcular tempos
           </button>
-          {/* o primeiro ponto fica onde está e os outros são organizados pelo mais próximo */}
           <button className="botao-leve" disabled={pontos.length < 3} onClick={otimizar}>
             Otimizar rota
           </button>
@@ -78,7 +69,7 @@ export default function Roteiro({ viagem, pontos, recarregar, aoExplorar }) {
         </div>
       </div>
 
-      {/* capa do PDF (só aparece na impressão): faixa roxa com o logo, o nome da viagem e um resumo */}
+      {/* só aparece no PDF */}
       <header className="so-impressao capa-pdf">
         <Logo claro />
         <h1>{viagem.nome}</h1>
@@ -115,7 +106,6 @@ export default function Roteiro({ viagem, pontos, recarregar, aoExplorar }) {
               )}
             </div>
 
-            {/* o tempo até o próximo ponto aparece entre as duas paradas */}
             {trechos[i] && (
               <div className="trecho">
                 {trechos[i].opcoes.map((o) => (
@@ -135,7 +125,6 @@ export default function Roteiro({ viagem, pontos, recarregar, aoExplorar }) {
         </p>
       )}
 
-      {/* rodapé do PDF: de onde veio o roteiro e o link para abrir a viagem no site */}
       <p className="so-impressao rodape-pdf">Roteiro feito no bora lá! · {window.location.href}</p>
     </section>
   );

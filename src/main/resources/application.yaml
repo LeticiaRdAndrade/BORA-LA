@@ -1,5 +1,4 @@
-# Tudo que é segredo (senha, chaves) vem de variáveis de ambiente.
-# Assim nada disso vai parar no GitHub.
+# senha e chaves vêm de variáveis de ambiente
 server:
   port: ${PORT:8080}        # o Render define a PORT sozinho
 

@@ -21,18 +21,19 @@ public class ViagemController {
     @Autowired
     ViagemService service;
 
-    // O React manda {nome, cidade}; o id quem gera é o banco
+    // Create
     @PostMapping
     public Viagem criar(@RequestBody NovaViagem nova) {
         return service.criar(nova);
     }
 
-    // Formulário de edição da viagem: o React manda {nome, cidade} e eu devolvo a viagem já alterada
+    // Update (formulário de edição)
     @PutMapping("/{id}")
     public Viagem editar(@PathVariable int id, @RequestBody NovaViagem dados) {
         return service.editar(id, dados);
     }
 
+    // Read: o id vem do link (ex.: /#7)
     @GetMapping("/{id}")
     public ResponseEntity<Viagem> buscar(@PathVariable int id) {
         Viagem viagem = service.buscar(id);

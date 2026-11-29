@@ -1,18 +1,15 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
 
-// Formulário da viagem (nome + cidade). Uso o mesmo na tela inicial (criar) e no cabeçalho (editar).
-// Quando vem uma "viagem", os campos já começam preenchidos com os dados dela.
+// usado para criar (tela inicial) e editar (cabeçalho) a viagem
 export default function FormViagem({ viagem, textoBotao, aoSalvar, aoCancelar }) {
   const [nome, setNome] = useState(viagem?.nome || "");
   const [cidade, setCidade] = useState(viagem?.cidade || "");
   const [sugestoes, setSugestoes] = useState([]);
-  const [noCampo, setNoCampo] = useState(false); // a lista só aparece enquanto o cursor está no campo cidade
+  const [noCampo, setNoCampo] = useState(false);
   const [erro, setErro] = useState("");
 
-  // Sugestões de cidade (com estado e país), a partir de 3 letras. Espero a pessoa parar de digitar
-  // por 300 ms antes de perguntar ao back-end (senão seria um pedido por letra), e ignoro a resposta
-  // de um texto antigo que chegar atrasada ("atual" vira false quando o texto muda)
+  // espera 300 ms sem digitar antes de buscar e ignora resposta atrasada de um texto antigo
   useEffect(() => {
     if (cidade.length < 3) return setSugestoes([]);
     let atual = true;
@@ -36,8 +33,7 @@ export default function FormViagem({ viagem, textoBotao, aoSalvar, aoCancelar })
         Cidade
         <input value={cidade} onChange={(e) => setCidade(e.target.value)} onFocus={() => setNoCampo(true)}
                onBlur={() => setNoCampo(false)} placeholder="Ex.: Santos (escolha na lista)" autoComplete="off" required />
-        {/* lista de sugestões embaixo do campo; some quando a cidade escolhida já é uma delas.
-            Uso onMouseDown (e não onClick) porque ele acontece antes do campo perder o foco */}
+        {/* onMouseDown porque acontece antes do campo perder o foco */}
         {noCampo && sugestoes.length > 0 && !sugestoes.includes(cidade) && (
           <ul className="sugestoes">
             {sugestoes.map((s) => (

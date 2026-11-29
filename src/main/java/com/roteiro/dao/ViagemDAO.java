@@ -15,7 +15,7 @@ import com.roteiro.model.Viagem;
 
 import jakarta.annotation.PostConstruct;
 
-// O DAO é a única classe que conversa com o banco da tabela "viagem"
+// SQL da tabela viagem (JdbcTemplate, sem JPA)
 @Repository
 public class ViagemDAO {
 
@@ -29,24 +29,24 @@ public class ViagemDAO {
         jdbc = new JdbcTemplate(dataSource);
     }
 
-    // Insere a viagem e já devolve o id que o banco gerou (RETURNING id)
+    // Create: RETURNING id devolve o id gerado pelo banco
     public int inserir(NovaViagem v) {
         String sql = "INSERT INTO viagem(nome, cidade) VALUES(?, ?) RETURNING id";
         return jdbc.queryForObject(sql, Integer.class, v.nome(), v.cidade());
     }
 
+    // Update (formulário de edição)
     public void editar(int id, NovaViagem v) {
         String sql = "UPDATE viagem SET nome = ?, cidade = ? WHERE id = ?";
         jdbc.update(sql, v.nome(), v.cidade(), id);
     }
 
-    // Transforma uma linha do banco (ResultSet) em um objeto Viagem, lendo coluna por coluna
+    // linha do banco -> Viagem
     private static Viagem mapear(ResultSet rs, int linha) throws SQLException {
         return new Viagem(rs.getInt("id"), rs.getString("nome"), rs.getString("cidade"));
     }
 
-    // SELECT de uma viagem pelo id. Uso query (que devolve uma lista) em vez de queryForMap porque,
-    // se a viagem não existir, a lista vem vazia e eu devolvo null (o controller responde 404)
+    // Read: null se não existir (queryForMap daria erro)
     public Viagem buscar(int id) {
         String sql = "SELECT * FROM viagem WHERE id = ?";
         List<Viagem> lista = jdbc.query(sql, ViagemDAO::mapear, id);

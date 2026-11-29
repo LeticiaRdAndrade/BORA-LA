@@ -1,4 +1,4 @@
-// Todas as chamadas ao back-end ficam neste arquivo, assim as telas ficam limpas.
+// chamadas ao back-end
 
 async function chamar(caminho, opcoes) {
   const resposta = await fetch("/api" + caminho, opcoes);
@@ -7,7 +7,6 @@ async function chamar(caminho, opcoes) {
   return texto ? JSON.parse(texto) : null;
 }
 
-// Monta as opções de um pedido que envia dados em JSON
 const enviar = (metodo, corpo) => ({
   method: metodo,
   headers: { "Content-Type": "application/json" },

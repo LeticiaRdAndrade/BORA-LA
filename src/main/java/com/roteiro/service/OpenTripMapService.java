@@ -8,8 +8,7 @@ import org.springframework.web.client.RestClient;
 
 import com.roteiro.model.GeoJson;
 
-// Tudo que eu peço à OpenTripMap: os pontos turísticos em volta da cidade (com a nota de popularidade)
-// e a busca pelo nome. As respostas já chegam como objetos GeoJson.
+// Chamadas à OpenTripMap (tem nota de popularidade dos lugares)
 @Service
 public class OpenTripMapService {
 
@@ -18,8 +17,7 @@ public class OpenTripMapService {
 
     private final RestClient http = RestClient.create();
 
-    // Os lugares em volta da cidade, com nota mínima "nota", só de categorias de turismo
-    // (cultural, historic, architecture, natural e amusements): assim ficam de fora UBS, ONGs etc.
+    // só categorias de turismo, senão vinham UBS, ONGs etc.
     public List<GeoJson.Feature> emVolta(GeoJson.Feature cidade, int raio, int nota) {
         return http.get()
                 .uri("https://api.opentripmap.com/0.1/en/places/radius?radius={raio}&lon={lon}&lat={lat}"
@@ -28,7 +26,6 @@ public class OpenTripMapService {
                 .retrieve().body(GeoJson.class).features();
     }
 
-    // BUSCA PELO NOME: até 5 pontos turísticos com esse nome a até 60 km da cidade
     public List<GeoJson.Feature> buscar(String texto, GeoJson.Feature cidade) {
         return http.get()
                 .uri("https://api.opentripmap.com/0.1/en/places/autosuggest?name={texto}&radius=60000"

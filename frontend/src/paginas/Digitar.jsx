@@ -4,8 +4,6 @@ import CartaoLugar from "../componentes/CartaoLugar.jsx";
 import Carregando from "../componentes/Carregando.jsx";
 import Vazio from "../componentes/Vazio.jsx";
 
-// Para quando a pessoa já sabe o lugar que quer e ele não apareceu no Explorar:
-// ela digita só o nome e o back-end procura perto da cidade da viagem, devolvendo algumas opções
 export default function Digitar({ viagem, pontos, recarregar }) {
   const [texto, setTexto] = useState("");
   const [achados, setAchados] = useState(null); // null = ainda não buscou; [] = buscou e não achou

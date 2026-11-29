@@ -20,7 +20,6 @@ public class RotaController {
     @Autowired
     RotaService rotaService;
 
-    // Devolve o tempo entre cada par de pontos seguidos do roteiro
     @GetMapping("/api/viagens/{id}/trechos")
     public List<Trecho> trechos(@PathVariable int id) {
         return rotaService.trechos(pontoService.listar(id));
