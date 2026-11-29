@@ -10,12 +10,21 @@ import { linkMaps } from "../maps.js";
 export default function Roteiro({ viagem, pontos, recarregar, aoExplorar }) {
   const [trechos, setTrechos] = useState([]);
   const [editando, setEditando] = useState(null); // id do ponto que está no formulário de edição
-  const [calculando, setCalculando] = useState(false);
+  // mensagem do "carregando" enquanto espero o back-end (null = não estou esperando nada).
+  // Enquanto ela aparece, a lista de pontos fica escondida
+  const [aguardando, setAguardando] = useState(null);
 
-  // Pede ao back-end o tempo entre os pontos, mostrando a animação enquanto espera
+  // Pede ao back-end o tempo entre os pontos
   function calcular() {
-    setCalculando(true);
-    return api.trechos(viagem.id).then(setTrechos).finally(() => setCalculando(false));
+    setAguardando("Calculando o caminho");
+    return api.trechos(viagem.id).then(setTrechos).finally(() => setAguardando(null));
+  }
+
+  // Otimizar rota: o back-end reorganiza a ordem e eu recarrego a lista já na ordem nova
+  function otimizar() {
+    setAguardando("Organizando a rota");
+    setTrechos([]); // os tempos antigos eram da ordem velha
+    api.otimizar(viagem.id).then(recarregar).finally(() => setAguardando(null));
   }
 
   // Salvar em PDF: antes de abrir a impressão, calculo os tempos (se ainda não calculei),
@@ -62,7 +71,7 @@ export default function Roteiro({ viagem, pontos, recarregar, aoExplorar }) {
             Calcular tempos
           </button>
           {/* o primeiro ponto fica onde está e os outros são organizados pelo mais próximo */}
-          <button className="botao-leve" disabled={pontos.length < 3} onClick={() => api.otimizar(viagem.id).then(atualizar)}>
+          <button className="botao-leve" disabled={pontos.length < 3} onClick={otimizar}>
             Otimizar rota
           </button>
           <button className="botao-leve" onClick={salvarPdf}>Salvar em PDF</button>
@@ -75,9 +84,9 @@ export default function Roteiro({ viagem, pontos, recarregar, aoExplorar }) {
         <h1>{viagem.nome}</h1>
         <p>📍 {viagem.cidade} · {pontos.length} paradas · gerado em {new Date().toLocaleDateString("pt-BR")}</p>
       </header>
-      {calculando && <Carregando texto="Calculando o caminho" />}
+      {aguardando && <Carregando texto={aguardando} />}
 
-      <ol className="trilha">
+      {!aguardando && <ol className="trilha">
         {pontos.map((ponto, i) => (
           <li key={ponto.id}>
             <div className={ponto.visitado ? "parada visitada" : "parada"}>
@@ -111,15 +120,20 @@ export default function Roteiro({ viagem, pontos, recarregar, aoExplorar }) {
               <div className="trecho">
                 {trechos[i].opcoes.map((o) => (
                   <span key={o.meio}>
-                    {o.meio}: {o.minutos >= 0 ? o.minutos + " min" : "sem dado"}
+                    {o.meio}: {o.minutos >= 0 ? o.minutos + " min" : "sem rua perto"}
                   </span>
                 ))}
               </div>
             )}
           </li>
         ))}
-      </ol>
-      {trechos.length > 0 && <p className="nota">Tempos estimados pelo OpenRouteService.</p>}
+      </ol>}
+      {trechos.length > 0 && (
+        <p className="nota">
+          Tempos estimados pelo OpenRouteService. "Sem rua perto": o ponto do lugar fica longe de qualquer rua
+          (ex.: o centro de um parque nacional), então não dá para calcular o caminho até ele.
+        </p>
+      )}
 
       {/* rodapé do PDF: de onde veio o roteiro e o link para abrir a viagem no site */}
       <p className="so-impressao rodape-pdf">Roteiro feito no bora lá! · {window.location.href}</p>

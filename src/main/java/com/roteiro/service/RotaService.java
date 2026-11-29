@@ -54,8 +54,9 @@ public class RotaService {
 
     // Pergunta ao OpenRouteService quantos segundos leva e converto para minutos.
     // A resposta é GeoJSON: a rota é a primeira "feature" e a duração fica em properties.summary.duration.
-    // "radiuses: -1" manda ele achar a rua mais próxima a qualquer distância: sem isso, lugares dentro
-    // de parques ou lagos (ex.: Lago Negro) não tinham rua de carro por perto e davam "sem dado".
+    // "radiuses: -1" pede para ele procurar a rua mais próxima no maior raio que ele aceita (350 m).
+    // Se o lugar fica longe de qualquer rua (ex.: o ponto de um parque nacional, no meio da mata),
+    // não dá para calcular e eu devolvo -1.
     private int calcularMinutos(Ponto origem, Ponto destino, MeioTransporte meio) {
         try {
             Map<String, Object> pedido = Map.of(

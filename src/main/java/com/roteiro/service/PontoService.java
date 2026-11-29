@@ -26,10 +26,13 @@ public class PontoService {
     }
 
     // Ao adicionar, troco o endereço pelo endereço completo (rua, número, bairro, CEP), porque algumas
-    // APIs só mandam o nome da cidade, e o PDF precisa do endereço de verdade
+    // APIs só mandam o nome da cidade, e o PDF precisa do endereço de verdade.
+    // Se não vier nenhum número (lugar no meio da mata, ex.: um parque nacional, veio só "MS, Brasil"),
+    // fico com o endereço que eu já tinha, que pelo menos tem a cidade
     public void adicionar(int viagemId, Lugar l) {
         String completo = geoapify.endereco(l.lat(), l.lng());
-        dao.inserir(viagemId, new Lugar(l.nome(), l.lat(), l.lng(), completo != null ? completo : l.endereco(), l.foto()));
+        boolean temNumero = completo != null && completo.matches(".*\\d.*"); // "\\d" é qualquer dígito
+        dao.inserir(viagemId, new Lugar(l.nome(), l.lat(), l.lng(), temNumero ? completo : l.endereco(), l.foto()));
     }
 
     public void editar(int id, EdicaoPonto edicao) {
