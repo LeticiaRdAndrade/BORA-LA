@@ -28,10 +28,10 @@ public class OpenTripMapService {
                 .retrieve().body(GeoJson.class).features();
     }
 
-    // BUSCA PELO NOME: até 5 pontos turísticos com esse nome a até 30 km da cidade
+    // BUSCA PELO NOME: até 5 pontos turísticos com esse nome a até 60 km da cidade
     public List<GeoJson.Feature> buscar(String texto, GeoJson.Feature cidade) {
         return http.get()
-                .uri("https://api.opentripmap.com/0.1/en/places/autosuggest?name={texto}&radius=30000"
+                .uri("https://api.opentripmap.com/0.1/en/places/autosuggest?name={texto}&radius=60000"
                         + "&lon={lon}&lat={lat}&limit=5&apikey={chave}",
                         texto, cidade.geometry().lon(), cidade.geometry().lat(), chave)
                 .retrieve().body(GeoJson.class).features();

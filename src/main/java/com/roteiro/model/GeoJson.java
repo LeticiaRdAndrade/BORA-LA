@@ -19,6 +19,14 @@ public record GeoJson(List<Feature> features) {
         private double numero(int posicao) {
             return ((Number) ((List<?>) coordinates).get(posicao)).doubleValue();
         }
+
+        // Distância aproximada em metros até outro ponto do mapa (1 grau ≈ 111 km; longe do Equador
+        // a longitude "encolhe", por isso multiplico pelo cosseno da latitude)
+        public double metrosAte(Geometria outra) {
+            double dLat = outra.lat() - lat();
+            double dLon = (outra.lon() - lon()) * Math.cos(Math.toRadians(lat()));
+            return Math.hypot(dLat, dLon) * 111_000;
+        }
     }
 
     // Os dados de um lugar. Cada API manda uma parte desses campos; o que não vier fica null
@@ -66,10 +74,11 @@ public record GeoJson(List<Feature> features) {
             return dist == null ? 0 : dist;
         }
 
-        // Endereço para mostrar no cartão: "address_line2" é o endereço sem o nome do lugar;
-        // se faltar, uso o endereço completo; se a API não mandar nenhum (OpenTripMap), uso a cidade
-        public String endereco(String cidade) {
-            return address_line2 != null ? address_line2 : formatted != null ? formatted : cidade;
+        // Endereço sem o nome do lugar: quando o lugar tem nome, a Geoapify põe o nome na 1ª linha e o
+        // endereço na 2ª ("address_line2"); sem nome, uso o endereço completo. A OpenTripMap não manda
+        // endereço, então ali devolve null
+        public String endereco() {
+            return name != null && address_line2 != null ? address_line2 : formatted;
         }
     }
 

@@ -60,10 +60,10 @@ public class GeoapifyService {
                 .retrieve().body(GeoJson.class).features();
     }
 
-    // BUSCA PELO NOME: até 5 lugares com esse nome a até 30 km da cidade
+    // BUSCA PELO NOME: até 5 lugares com esse nome a até 60 km da cidade
     public List<GeoJson.Feature> buscar(String texto, GeoJson.Feature cidade) {
         return http.get()
-                .uri("https://api.geoapify.com/v1/geocode/search?text={texto}&filter=circle:{lon},{lat},30000"
+                .uri("https://api.geoapify.com/v1/geocode/search?text={texto}&filter=circle:{lon},{lat},60000"
                         + "&bias=proximity:{lon},{lat}&lang=pt&limit=5&apiKey={chave}",
                         Map.of("texto", texto, "lon", cidade.geometry().lon(), "lat", cidade.geometry().lat(), "chave", chave))
                 .retrieve().body(GeoJson.class).features();
@@ -75,7 +75,7 @@ public class GeoapifyService {
         try {
             return http.get()
                     .uri("https://api.geoapify.com/v1/geocode/reverse?lat={lat}&lon={lon}&lang=pt&apiKey={chave}", lat, lon, chave)
-                    .retrieve().body(GeoJson.class).features().get(0).properties().formatted();
+                    .retrieve().body(GeoJson.class).features().get(0).properties().endereco();
         } catch (Exception e) {
             return null;
         }

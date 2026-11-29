@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../api.js";
 
 // Formulário da viagem (nome + cidade). Uso o mesmo na tela inicial (criar) e no cabeçalho (editar).
@@ -7,14 +7,18 @@ export default function FormViagem({ viagem, textoBotao, aoSalvar, aoCancelar })
   const [nome, setNome] = useState(viagem?.nome || "");
   const [cidade, setCidade] = useState(viagem?.cidade || "");
   const [sugestoes, setSugestoes] = useState([]);
+  const [noCampo, setNoCampo] = useState(false); // a lista só aparece enquanto o cursor está no campo cidade
   const [erro, setErro] = useState("");
 
-  // A cada letra digitada (a partir de 3), peço ao back-end as cidades com esse nome.
-  // Elas aparecem numa lista embaixo do campo (o <datalist>), com estado e país, e a pessoa escolhe a certa.
-  function digitarCidade(texto) {
-    setCidade(texto);
-    if (texto.length >= 3) api.cidades(texto).then(setSugestoes).catch(() => {});
-  }
+  // Sugestões de cidade (com estado e país), a partir de 3 letras. Espero a pessoa parar de digitar
+  // por 300 ms antes de perguntar ao back-end (senão seria um pedido por letra), e ignoro a resposta
+  // de um texto antigo que chegar atrasada ("atual" vira false quando o texto muda)
+  useEffect(() => {
+    if (cidade.length < 3) return setSugestoes([]);
+    let atual = true;
+    const espera = setTimeout(() => api.cidades(cidade).then((l) => atual && setSugestoes(l)).catch(() => {}), 300);
+    return () => { atual = false; clearTimeout(espera); };
+  }, [cidade]);
 
   function enviar(e) {
     e.preventDefault();
@@ -28,13 +32,19 @@ export default function FormViagem({ viagem, textoBotao, aoSalvar, aoCancelar })
         Nome da viagem
         <input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Férias de verão" required />
       </label>
-      <label>
+      <label className="campo-cidade">
         Cidade
-        <input value={cidade} onChange={(e) => digitarCidade(e.target.value)} list="sugestoes-cidade"
-               placeholder="Ex.: Bonito (escolha na lista)" autoComplete="off" required />
-        <datalist id="sugestoes-cidade">
-          {sugestoes.map((s) => <option key={s} value={s} />)}
-        </datalist>
+        <input value={cidade} onChange={(e) => setCidade(e.target.value)} onFocus={() => setNoCampo(true)}
+               onBlur={() => setNoCampo(false)} placeholder="Ex.: Santos (escolha na lista)" autoComplete="off" required />
+        {/* lista de sugestões embaixo do campo; some quando a cidade escolhida já é uma delas.
+            Uso onMouseDown (e não onClick) porque ele acontece antes do campo perder o foco */}
+        {noCampo && sugestoes.length > 0 && !sugestoes.includes(cidade) && (
+          <ul className="sugestoes">
+            {sugestoes.map((s) => (
+              <li key={s} onMouseDown={(e) => { e.preventDefault(); setCidade(s); }}>📍 {s}</li>
+            ))}
+          </ul>
+        )}
       </label>
       <div className="acoes">
         <button className="botao">{textoBotao}</button>

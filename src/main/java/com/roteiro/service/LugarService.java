@@ -73,10 +73,10 @@ public class LugarService {
     //     O raio é grande para pegar os pontos longe do centro (no Rio, Copacabana e o Pão de Açúcar),
     //     e o contorno da cidade ("dentro") tira o que for de cidade vizinha.
     // 2º) se vierem menos de 10 (cidade pequena, como Serra Negra ou Bonito), peço todas as notas
-    //     num raio de 20 km, porque lá as atrações (grutas, rios, cachoeiras) ficam longe do centro.
+    //     num raio de 50 km, porque lá as atrações (grutas, rios, cachoeiras) ficam longe do centro.
     private List<Lugar> maisVisitados(GeoJson.Feature cidade, Path2D contorno, String nomeCidade) {
         List<GeoJson.Feature> achados = dentro(contorno, openTripMap.emVolta(cidade, 15000, 3));
-        if (achados.size() < 10) achados = dentro(contorno, openTripMap.emVolta(cidade, 20000, 1));
+        if (achados.size() < 10) achados = dentro(contorno, openTripMap.emVolta(cidade, 50000, 1));
 
         // primeiro a maior nota; no empate, o mais famoso (menor número no Wikidata); depois, o mais perto
         achados.sort(Comparator.comparingInt((GeoJson.Feature f) -> f.properties().popularidade()).reversed()
@@ -89,6 +89,7 @@ public class LugarService {
             GeoJson.Propriedades p = f.properties();
             if (p.name() == null || p.name().isBlank() || !vistos.add(p.name())) continue;
             if (p.codigo() != null && !vistos.add(p.codigo())) continue;
+            if (repetido(escolhidos, f)) continue;
             // tiro cemitérios, restaurantes, igrejas comuns (só catedrais), praças (vinham muitas) e
             // "outros prédios" (escolas, casas e prédios comuns que só são antigos)
             if (p.tipo("cemeteries") || p.tipo("restaurants") || p.tipo("squares") || p.tipo("other_buildings_and_structures")) continue;
@@ -117,6 +118,7 @@ public class LugarService {
             if (FORA.stream().anyMatch(semAcento(nome)::contains)) continue;
             // nome sem nenhuma letra do nosso alfabeto (ex.: em russo) e sem tradução no Wikidata
             if (f.properties().codigo() == null && !nome.matches(".*\\p{IsLatin}.*")) continue;
+            if (repetido(escolhidos, f)) continue;
             if (praca(nome) && ++pracas > 5) continue; // no máximo 5 praças (vinham dezenas)
             escolhidos.add(f);
             if (escolhidos.size() == 12) break;
@@ -124,26 +126,35 @@ public class LugarService {
         return emPortugues(escolhidos, nomeCidade);
     }
 
+    // Já escolhi um lugar a menos de 50 m deste? Então é o mesmo lugar com outro nome (ex.: "Museu do Café"
+    // e "Bolsa Oficial de Café", que ficam no mesmo prédio). Fico só com o que já escolhi, que veio antes
+    // na lista e por isso é o mais relevante
+    private boolean repetido(List<GeoJson.Feature> escolhidos, GeoJson.Feature f) {
+        return escolhidos.stream().anyMatch(e -> e.geometry().metrosAte(f.geometry()) < 50);
+    }
+
     // É uma praça (ou um largo, que é a mesma coisa)? Comparo sem acento porque às vezes vem escrito "Praca"
     private boolean praca(String nome) {
         return nome != null && (semAcento(nome).startsWith("praca") || semAcento(nome).startsWith("largo"));
     }
 
-    // BUSCAR PELO NOME: procuro o texto até 30 km da cidade em duas fontes, porque cada uma acha coisas
+    // BUSCAR PELO NOME: procuro o texto até 60 km da cidade em duas fontes, porque cada uma acha coisas
     // que a outra não acha: a Geoapify (museus, lojas, endereços...) e a OpenTripMap (pontos turísticos).
-    // Junto as duas listas sem repetir (até 6), passo para português com foto e coloco primeiro
-    // os lugares que têm o texto digitado no nome.
+    // Como nos outros filtros, só fico com o que está dentro do contorno da cidade (o raio é grande porque
+    // há municípios enormes, como Bonito). Junto as duas listas sem repetir (até 6), passo para português
+    // com foto e coloco primeiro os lugares que têm o texto digitado no nome.
     public List<Lugar> buscar(String texto, String nomeCidade) {
         try {
             GeoJson.Feature cidade = geoapify.cidade(nomeCidade);
-            List<GeoJson.Feature> achados = new ArrayList<>(geoapify.buscar(texto, cidade));
-            achados.addAll(openTripMap.buscar(texto, cidade));
+            Path2D contorno = geoapify.contorno(cidade);
+            List<GeoJson.Feature> achados = dentro(contorno, geoapify.buscar(texto, cidade));
+            achados.addAll(dentro(contorno, openTripMap.buscar(texto, cidade)));
 
             List<GeoJson.Feature> escolhidos = new ArrayList<>();
             Set<String> vistos = new HashSet<>();
             for (GeoJson.Feature f : achados) {
                 String nome = f.properties().name();
-                if (nome == null || nome.isBlank() || !vistos.add(nome)) continue;
+                if (nome == null || nome.isBlank() || !vistos.add(nome) || repetido(escolhidos, f)) continue;
                 escolhidos.add(f);
                 if (escolhidos.size() == 6) break;
             }
@@ -178,7 +189,10 @@ public class LugarService {
             GeoJson.Propriedades p = f.properties();
             WikidataService.Traducao t = traducoes.getOrDefault(p.codigo(), new WikidataService.Traducao(null, null));
             String nome = t.nome() != null ? t.nome() : p.name();
-            lugares.add(new Lugar(nome, f.geometry().lat(), f.geometry().lon(), p.endereco(nomeCidade), t.foto()));
+            // a OpenTripMap (mais visitados) não manda endereço: ali mostro a cidade, e o endereço completo
+            // é buscado quando o lugar entra no roteiro (PontoService.adicionar)
+            String endereco = p.endereco() != null ? p.endereco() : nomeCidade;
+            lugares.add(new Lugar(nome, f.geometry().lat(), f.geometry().lon(), endereco, t.foto()));
         }
         return lugares;
     }

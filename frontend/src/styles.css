@@ -55,6 +55,11 @@ input::placeholder { color: #a7afbd; }
 .painel { background: var(--papel); border: 1px solid var(--linha); border-radius: 28px; padding: 1.75rem; display: grid; gap: 1.1rem; box-shadow: var(--sombra-forte); }
 .painel label { display: grid; gap: 0.4rem; font-weight: 700; font-size: 0.92rem; color: var(--roxo); }
 .erro { color: var(--erro); margin: 0; }
+/* lista de sugestões de cidade: um cartão branco que aparece colado embaixo do campo, por cima do resto */
+.campo-cidade { position: relative; }
+.sugestoes { position: absolute; top: 100%; left: 0; right: 0; z-index: 20; list-style: none; margin: 0.35rem 0 0; padding: 0.35rem; background: var(--papel); border: 1px solid var(--linha); border-radius: 16px; box-shadow: var(--sombra-forte); }
+.sugestoes li { padding: 0.55rem 0.8rem; border-radius: 10px; cursor: pointer; font-weight: 600; }
+.sugestoes li:hover { background: var(--areia); }
 
 /* Logo "bora lá": o avião fica em cima do "a" (no lugar do acento) e o alfinete faz o papel do "!".
    O tamanho de tudo é em "em", então para aumentar o logo basta mudar o font-size. */
