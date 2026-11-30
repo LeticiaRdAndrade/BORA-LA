@@ -6,7 +6,7 @@ import Vazio from "../componentes/Vazio.jsx";
 
 const tipos = [
   ["populares", "⭐ Mais visitados"], ["parques", "🌳 Parques"], ["museus", "🏛️ Museus"], ["cultura", "🎭 Cultura"],
-  ["mirantes", "🌄 Mirantes"], ["praias", "🏖️ Praias"], ["catedrais", "⛪ Catedrais"],
+  ["mirantes", "🌄 Mirantes"], ["praias", "🏖️ Praias"],
   ["shoppings", "🛍️ Shoppings"], ["diversao", "🎡 Diversão"],
 ];
 
