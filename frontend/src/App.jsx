@@ -7,6 +7,7 @@ import Inicio from "./paginas/Inicio.jsx";
 import Explorar from "./paginas/Explorar.jsx";
 import Digitar from "./paginas/Digitar.jsx";
 import Roteiro from "./paginas/Roteiro.jsx";
+import Gastos from "./paginas/Gastos.jsx";
 
 // sem login: o número da viagem fica no link (ex.: /#7)
 const idDoLink = () => window.location.hash.slice(1);
@@ -61,6 +62,7 @@ export default function App() {
         {aba === "explorar" && <Explorar viagem={viagem} pontos={pontos} recarregar={recarregar} />}
         {aba === "digitar" && <Digitar viagem={viagem} pontos={pontos} recarregar={recarregar} />}
         {aba === "roteiro" && <Roteiro viagem={viagem} pontos={pontos} recarregar={recarregar} aoExplorar={() => setAba("explorar")} />}
+        {aba === "gastos" && <Gastos viagem={viagem} />}
       </main>
     </>
   );

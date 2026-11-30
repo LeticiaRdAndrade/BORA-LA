@@ -219,3 +219,8 @@ input::placeholder { color: #a7afbd; }
   .parada { break-inside: avoid; box-shadow: none; }
   .rodape-pdf { margin-top: 1.5rem; padding-top: 0.75rem; border-top: 2px dotted var(--linha); text-align: center; font-size: 0.8rem; color: var(--suave); }
 }
+
+/* gastos */
+.campo-valor { max-width: 8rem; }
+.gasto-nome { flex: 1; font-weight: 700; color: var(--roxo); }
+.total { text-align: right; font-size: 1.2rem; font-weight: 800; color: var(--roxo); }

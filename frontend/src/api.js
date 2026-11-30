@@ -28,4 +28,8 @@ export const api = {
   cidades: (texto) => chamar(`/lugares/cidades?texto=${encodeURIComponent(texto)}`),
   buscar: (texto, cidade) => chamar(`/lugares/buscar?texto=${encodeURIComponent(texto)}&cidade=${encodeURIComponent(cidade)}`),
   trechos: (id) => chamar(`/viagens/${id}/trechos`),
+  listarGastos: (id) => chamar(`/viagens/${id}/gastos`),
+  adicionarGasto: (id, gasto) => chamar(`/viagens/${id}/gastos`, enviar("POST", gasto)),
+  editarGasto: (id, gasto) => chamar(`/gastos/${id}`, enviar("PUT", gasto)),
+  removerGasto: (id) => chamar(`/gastos/${id}`, { method: "DELETE" }),
 };

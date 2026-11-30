@@ -18,12 +18,13 @@ Trabalho da disciplina de Programação Orientada a Objetos (FATEC).
   - calcular o tempo entre os pontos;
   - **otimizar a rota**: a partir do primeiro ponto, vai sempre para o mais próximo;
   - salvar em PDF com o endereço de cada lugar.
+- **Gastos:** anotar quanto gastou na viagem (descrição e valor), editar, apagar e ver o total.
 - **Sem cadastro:** o número da viagem fica no link (ex.: `/#7`). Quem tem o link abre a viagem.
 
 ## Tecnologias
 
 - **Back-end:** Java 21, Spring Boot e Maven.
-- **Banco:** PostgreSQL, acessado com JDBC (`JdbcTemplate`), sem JPA.
+- **Banco:** PostgreSQL, acessado com JDBC (`JdbcTemplate`), sem JPA. Tabelas: `viagem`, `ponto` e `gasto` (as duas últimas ligadas à viagem por `viagem_id`).
 - **Front-end:** React com Vite.
 - **Publicação:** Dockerfile e Render (o site e o banco).
 
@@ -37,7 +38,7 @@ src/main/java/com/roteiro/
   model/        records com os dados (inclusive o formato das respostas das APIs)
   transporte/   MeioTransporte (abstrata), APe e Carro
 frontend/src/
-  paginas/      Inicio, Explorar, Digitar (buscar pelo nome), Roteiro
+  paginas/      Inicio, Explorar, Digitar (buscar pelo nome), Roteiro, Gastos
   componentes/  Cabecalho, CartaoLugar, FormViagem, FormEdicao, Logo, Carregando, Vazio
   api.js        todas as chamadas ao back-end
 ```
@@ -46,10 +47,10 @@ frontend/src/
 
 | Operação | Onde |
 |---|---|
-| Create | criar viagem; "Adicionar ao roteiro" |
-| Read | abrir a viagem pelo link; lista de pontos em "Meu roteiro" |
-| Update | editar viagem (nome e cidade); editar ponto (✎); visitado; ordem; otimizar rota |
-| Delete | botão ✕ de cada ponto |
+| Create | criar viagem; "Adicionar ao roteiro"; adicionar gasto |
+| Read | abrir a viagem pelo link; lista de pontos em "Meu roteiro"; lista de gastos |
+| Update | editar viagem (nome e cidade); editar ponto (✎); editar gasto (✎); visitado; ordem; otimizar rota |
+| Delete | botão ✕ de cada ponto e de cada gasto |
 
 ## Programação orientada a objetos
 

@@ -6,6 +6,7 @@ const abas = [
   ["explorar", "🧭 Explorar"],
   ["digitar", "🔎 Buscar pelo nome"],
   ["roteiro", "🗺️ Meu roteiro"],
+  ["gastos", "💰 Gastos"],
 ];
 
 export default function Cabecalho({ viagem, totalPontos, aba, aoTrocarAba, aoEditar, aoNovaViagem }) {
